@@ -1,0 +1,49 @@
+// use prisma-8
+// Contract inferred from the live database schema. Edit as needed, then run `prisma contract emit`.
+
+capabilities {
+  +postgres18
+  +postgresDriver
+}
+
+model Menus {
+  id          Int                    @id(map: "menus_pkey") @default(autoincrement())
+  name        String
+  category    String
+  price       Int
+  stock       Int                    @default(0)
+  isAvailable Boolean                @default(true) @map("is_available")
+  createdAt   DateTime(precision: 6) @default(now()) @map("created_at")
+  updatedAt   DateTime(precision: 6) @default(now()) @map("updated_at")
+  orderItems  OrderItems[]
+
+  @@check(expression: sql`(category = ANY (ARRAY['minuman'::text, 'makanan'::text, 'camilan'::text]))`, map: "menus_category_check")
+  @@check(expression: sql`(price >= 0)`, map: "menus_price_check")
+  @@check(expression: sql`(stock >= 0)`, map: "menus_stock_check")
+  @@map("menus")
+}
+
+model Orders {
+  id           Int                    @id(map: "orders_pkey") @default(autoincrement())
+  customerName String                 @map("customer_name")
+  status       String                 @default("pending")
+  createdAt    DateTime(precision: 6) @default(now()) @map("created_at")
+  orderItems   OrderItems[]
+
+  @@check(expression: sql`(status = ANY (ARRAY['pending'::text, 'selesai'::text, 'dibatalkan'::text]))`, map: "orders_status_check")
+  @@map("orders")
+}
+
+model OrderItems {
+  id           Int    @id(map: "order_items_pkey") @default(autoincrement())
+  orderId      Int    @map("order_id")
+  menuId       Int    @map("menu_id")
+  qty          Int
+  priceAtOrder Int    @map("price_at_order")
+  menu         Menus  @relation(fields: [menuId], references: [id], map: "order_items_menu_id_fkey", index: false)
+  order        Orders @relation(fields: [orderId], references: [id], onDelete: Cascade, map: "order_items_order_id_fkey", index: false)
+
+  @@check(expression: sql`(price_at_order >= 0)`, map: "order_items_price_at_order_check")
+  @@check(expression: sql`(qty > 0)`, map: "order_items_qty_check")
+  @@map("order_items")
+}
