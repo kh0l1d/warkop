@@ -1,6 +1,12 @@
+import Body from "./components/apps/Body"
+import ThemeLayout from "./components/layouts/ThemeLayout"
+
 const App = () => {
   return (
-    <div className="text-red-600">App</div>
+    <ThemeLayout>
+      <h1>Warkop mang Adi</h1>
+      <Body/>
+    </ThemeLayout>
   )
 }
 
